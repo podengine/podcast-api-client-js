@@ -6845,6 +6845,18 @@ export interface operations {
                       blockedDate: unknown;
                       blockedReason?: string;
                     };
+                    /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                    contactsWithheld?: {
+                      /**
+                       * @description Why the contact details were left out.
+                       * @enum {string}
+                       */
+                      reason: 'free_plan';
+                      /** @description True when the show has contact details that a paid plan would return here. */
+                      contactsAvailable: boolean;
+                      /** @description Where the team can upgrade to see contact details. */
+                      upgradeUrl: string;
+                    };
                     description: string | null;
                     emails: string[];
                     explicitRss: boolean | null;
@@ -7360,6 +7372,18 @@ export interface operations {
                     blockedDate: unknown;
                     blockedReason?: string;
                   };
+                  /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                  contactsWithheld?: {
+                    /**
+                     * @description Why the contact details were left out.
+                     * @enum {string}
+                     */
+                    reason: 'free_plan';
+                    /** @description True when the show has contact details that a paid plan would return here. */
+                    contactsAvailable: boolean;
+                    /** @description Where the team can upgrade to see contact details. */
+                    upgradeUrl: string;
+                  };
                   description: string | null;
                   emails: string[];
                   explicitRss: boolean | null;
@@ -7795,6 +7819,18 @@ export interface operations {
                   | null;
                 contacts: {
                   podcastId: string;
+                  /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                  contactsWithheld?: {
+                    /**
+                     * @description Why the contact details were left out.
+                     * @enum {string}
+                     */
+                    reason: 'free_plan';
+                    /** @description True when the show has contact details that a paid plan would return here. */
+                    contactsAvailable: boolean;
+                    /** @description Where the team can upgrade to see contact details. */
+                    upgradeUrl: string;
+                  };
                   emails: {
                     /** @description The email address associated with the podcast contact */
                     email: string;
@@ -8285,6 +8321,18 @@ export interface operations {
                   blockedDate: unknown;
                   blockedReason?: string;
                 };
+                /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                contactsWithheld?: {
+                  /**
+                   * @description Why the contact details were left out.
+                   * @enum {string}
+                   */
+                  reason: 'free_plan';
+                  /** @description True when the show has contact details that a paid plan would return here. */
+                  contactsAvailable: boolean;
+                  /** @description Where the team can upgrade to see contact details. */
+                  upgradeUrl: string;
+                };
                 description: string | null;
                 emails: string[];
                 explicitRss: boolean | null;
@@ -8760,6 +8808,18 @@ export interface operations {
                 blocked?: {
                   blockedDate: unknown;
                   blockedReason?: string;
+                };
+                /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                contactsWithheld?: {
+                  /**
+                   * @description Why the contact details were left out.
+                   * @enum {string}
+                   */
+                  reason: 'free_plan';
+                  /** @description True when the show has contact details that a paid plan would return here. */
+                  contactsAvailable: boolean;
+                  /** @description Where the team can upgrade to see contact details. */
+                  upgradeUrl: string;
                 };
                 description: string | null;
                 emails: string[];
@@ -9749,6 +9809,18 @@ export interface operations {
               };
               podcastContacts: {
                 podcastId: string;
+                /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                contactsWithheld?: {
+                  /**
+                   * @description Why the contact details were left out.
+                   * @enum {string}
+                   */
+                  reason: 'free_plan';
+                  /** @description True when the show has contact details that a paid plan would return here. */
+                  contactsAvailable: boolean;
+                  /** @description Where the team can upgrade to see contact details. */
+                  upgradeUrl: string;
+                };
                 emails: {
                   /** @description The email address associated with the podcast contact */
                   email: string;
@@ -10979,6 +11051,18 @@ export interface operations {
                     blocked?: {
                       blockedDate: unknown;
                       blockedReason?: string;
+                    };
+                    /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                    contactsWithheld?: {
+                      /**
+                       * @description Why the contact details were left out.
+                       * @enum {string}
+                       */
+                      reason: 'free_plan';
+                      /** @description True when the show has contact details that a paid plan would return here. */
+                      contactsAvailable: boolean;
+                      /** @description Where the team can upgrade to see contact details. */
+                      upgradeUrl: string;
                     };
                     description: string | null;
                     emails: string[];
@@ -13669,6 +13753,18 @@ export interface operations {
                   score: number;
                   podcastDescriptionHighlights?: string[];
                   podcastTitleHighlights?: string[];
+                  /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                  contactsWithheld?: {
+                    /**
+                     * @description Why the contact details were left out.
+                     * @enum {string}
+                     */
+                    reason: 'free_plan';
+                    /** @description True when the show has contact details that a paid plan would return here. */
+                    contactsAvailable: boolean;
+                    /** @description Where the team can upgrade to see contact details. */
+                    upgradeUrl: string;
+                  };
                 }[];
               };
               /** @description Send this as `cursor` to get the next page. Null when there are no more results to return. */
@@ -14728,6 +14824,18 @@ export interface operations {
                   score: number;
                   podcastDescriptionHighlights?: string[];
                   podcastTitleHighlights?: string[];
+                  /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                  contactsWithheld?: {
+                    /**
+                     * @description Why the contact details were left out.
+                     * @enum {string}
+                     */
+                    reason: 'free_plan';
+                    /** @description True when the show has contact details that a paid plan would return here. */
+                    contactsAvailable: boolean;
+                    /** @description Where the team can upgrade to see contact details. */
+                    upgradeUrl: string;
+                  };
                   episodeDescriptionHighlights?: string[];
                   episodeTitleHighlights?: string[];
                   /** @description Transcript fragments with <em> tags around matching terms. With includeMatchSnippet, contains the single best passage. */

@@ -13130,6 +13130,33 @@
                                     ],
                                     "additionalProperties": false
                                   },
+                                  "contactsWithheld": {
+                                    "type": "object",
+                                    "properties": {
+                                      "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                          "free_plan"
+                                        ],
+                                        "description": "Why the contact details were left out."
+                                      },
+                                      "contactsAvailable": {
+                                        "type": "boolean",
+                                        "description": "True when the show has contact details that a paid plan would return here."
+                                      },
+                                      "upgradeUrl": {
+                                        "type": "string",
+                                        "description": "Where the team can upgrade to see contact details."
+                                      }
+                                    },
+                                    "required": [
+                                      "reason",
+                                      "contactsAvailable",
+                                      "upgradeUrl"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
+                                  },
                                   "description": {
                                     "type": [
                                       "string",
@@ -14462,6 +14489,33 @@
                                   ],
                                   "additionalProperties": false
                                 },
+                                "contactsWithheld": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "free_plan"
+                                      ],
+                                      "description": "Why the contact details were left out."
+                                    },
+                                    "contactsAvailable": {
+                                      "type": "boolean",
+                                      "description": "True when the show has contact details that a paid plan would return here."
+                                    },
+                                    "upgradeUrl": {
+                                      "type": "string",
+                                      "description": "Where the team can upgrade to see contact details."
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "contactsAvailable",
+                                    "upgradeUrl"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
+                                },
                                 "description": {
                                   "type": [
                                     "string",
@@ -15719,6 +15773,33 @@
                               "properties": {
                                 "podcastId": {
                                   "type": "string"
+                                },
+                                "contactsWithheld": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "free_plan"
+                                      ],
+                                      "description": "Why the contact details were left out."
+                                    },
+                                    "contactsAvailable": {
+                                      "type": "boolean",
+                                      "description": "True when the show has contact details that a paid plan would return here."
+                                    },
+                                    "upgradeUrl": {
+                                      "type": "string",
+                                      "description": "Where the team can upgrade to see contact details."
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "contactsAvailable",
+                                    "upgradeUrl"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                                 },
                                 "emails": {
                                   "type": "array",
@@ -17588,6 +17669,33 @@
                               ],
                               "additionalProperties": false
                             },
+                            "contactsWithheld": {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "free_plan"
+                                  ],
+                                  "description": "Why the contact details were left out."
+                                },
+                                "contactsAvailable": {
+                                  "type": "boolean",
+                                  "description": "True when the show has contact details that a paid plan would return here."
+                                },
+                                "upgradeUrl": {
+                                  "type": "string",
+                                  "description": "Where the team can upgrade to see contact details."
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "contactsAvailable",
+                                "upgradeUrl"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
+                            },
                             "description": {
                               "type": [
                                 "string",
@@ -18795,6 +18903,33 @@
                                 "blockedDate"
                               ],
                               "additionalProperties": false
+                            },
+                            "contactsWithheld": {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "free_plan"
+                                  ],
+                                  "description": "Why the contact details were left out."
+                                },
+                                "contactsAvailable": {
+                                  "type": "boolean",
+                                  "description": "True when the show has contact details that a paid plan would return here."
+                                },
+                                "upgradeUrl": {
+                                  "type": "string",
+                                  "description": "Where the team can upgrade to see contact details."
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "contactsAvailable",
+                                "upgradeUrl"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                             },
                             "description": {
                               "type": [
@@ -21444,6 +21579,33 @@
                           "properties": {
                             "podcastId": {
                               "type": "string"
+                            },
+                            "contactsWithheld": {
+                              "type": "object",
+                              "properties": {
+                                "reason": {
+                                  "type": "string",
+                                  "enum": [
+                                    "free_plan"
+                                  ],
+                                  "description": "Why the contact details were left out."
+                                },
+                                "contactsAvailable": {
+                                  "type": "boolean",
+                                  "description": "True when the show has contact details that a paid plan would return here."
+                                },
+                                "upgradeUrl": {
+                                  "type": "string",
+                                  "description": "Where the team can upgrade to see contact details."
+                                }
+                              },
+                              "required": [
+                                "reason",
+                                "contactsAvailable",
+                                "upgradeUrl"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                             },
                             "emails": {
                               "type": "array",
@@ -24794,6 +24956,33 @@
                                     "blockedDate"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "contactsWithheld": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "free_plan"
+                                      ],
+                                      "description": "Why the contact details were left out."
+                                    },
+                                    "contactsAvailable": {
+                                      "type": "boolean",
+                                      "description": "True when the show has contact details that a paid plan would return here."
+                                    },
+                                    "upgradeUrl": {
+                                      "type": "string",
+                                      "description": "Where the team can upgrade to see contact details."
+                                    }
+                                  },
+                                  "required": [
+                                    "reason",
+                                    "contactsAvailable",
+                                    "upgradeUrl"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                                 },
                                 "description": {
                                   "type": [
@@ -32096,6 +32285,33 @@
                                     "items": {
                                       "type": "string"
                                     }
+                                  },
+                                  "contactsWithheld": {
+                                    "type": "object",
+                                    "properties": {
+                                      "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                          "free_plan"
+                                        ],
+                                        "description": "Why the contact details were left out."
+                                      },
+                                      "contactsAvailable": {
+                                        "type": "boolean",
+                                        "description": "True when the show has contact details that a paid plan would return here."
+                                      },
+                                      "upgradeUrl": {
+                                        "type": "string",
+                                        "description": "Where the team can upgrade to see contact details."
+                                      }
+                                    },
+                                    "required": [
+                                      "reason",
+                                      "contactsAvailable",
+                                      "upgradeUrl"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                                   }
                                 },
                                 "required": [
@@ -35223,6 +35439,33 @@
                                     "items": {
                                       "type": "string"
                                     }
+                                  },
+                                  "contactsWithheld": {
+                                    "type": "object",
+                                    "properties": {
+                                      "reason": {
+                                        "type": "string",
+                                        "enum": [
+                                          "free_plan"
+                                        ],
+                                        "description": "Why the contact details were left out."
+                                      },
+                                      "contactsAvailable": {
+                                        "type": "boolean",
+                                        "description": "True when the show has contact details that a paid plan would return here."
+                                      },
+                                      "upgradeUrl": {
+                                        "type": "string",
+                                        "description": "Where the team can upgrade to see contact details."
+                                      }
+                                    },
+                                    "required": [
+                                      "reason",
+                                      "contactsAvailable",
+                                      "upgradeUrl"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object."
                                   },
                                   "episodeDescriptionHighlights": {
                                     "type": "array",
