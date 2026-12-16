@@ -7946,6 +7946,18 @@ export interface operations {
                   } | null;
                 } | null;
                 socialMedia: {
+                  /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                  contactsWithheld?: {
+                    /**
+                     * @description Why the contact details were left out.
+                     * @enum {string}
+                     */
+                    reason: 'free_plan';
+                    /** @description True when the show has contact details that a paid plan would return here. */
+                    contactsAvailable: boolean;
+                    /** @description Where the team can upgrade to see contact details. */
+                    upgradeUrl: string;
+                  };
                   podcastId: string;
                   socialMediaLinks: {
                     /**
@@ -10589,6 +10601,18 @@ export interface operations {
                 titleLatest: string;
               };
               socialMediaData: {
+                /** @description Only present for teams on the free plan. Contact details (emails, phone numbers and contact URLs) were left out of this object. */
+                contactsWithheld?: {
+                  /**
+                   * @description Why the contact details were left out.
+                   * @enum {string}
+                   */
+                  reason: 'free_plan';
+                  /** @description True when the show has contact details that a paid plan would return here. */
+                  contactsAvailable: boolean;
+                  /** @description Where the team can upgrade to see contact details. */
+                  upgradeUrl: string;
+                };
                 podcastId: string;
                 socialMediaLinks: {
                   /**

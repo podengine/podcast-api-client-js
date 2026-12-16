@@ -53,10 +53,10 @@
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "@types/bun": "^1.4.4",
     "@types/node": "^24.13.1",
-    "dprint": "0.63.0",
+    "dprint": "0.66.3",
     "openapi-typescript": "7.13.0",
     "tsup": "9.0.0",
     "typescript": "6.0.3"
