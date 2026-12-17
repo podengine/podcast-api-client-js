@@ -423,7 +423,7 @@ export interface paths {
     };
     /**
      * Request Episode Transcription
-     * @description Request an episode to be transcribed. This typically takes 1-2 hours and you can check progress using the Requests History endpoint.
+     * @description Paid plans can request a new transcript. Check Requests History for progress, usually within 1–2 hours.
      */
     get: operations['requestEpisodeTranscription'];
     put?: never;
@@ -723,7 +723,7 @@ export interface paths {
     };
     /**
      * Multiple Podcasts
-     * @description Get multiple podcasts by their IDs in a single request
+     * @description Get multiple podcasts by ID on a paid plan. On Free, look up one show at a time.
      */
     get: operations['getMultiplePodcasts'];
     put?: never;
@@ -883,7 +883,7 @@ export interface paths {
     };
     /**
      * Podcast Contacts
-     * @description Get the contacts for a podcast
+     * @description Get podcast contacts. On Free, check contactsWithheld before treating missing details as unavailable.
      */
     get: operations['getPodcastContacts'];
     put?: never;
@@ -1043,7 +1043,7 @@ export interface paths {
     };
     /**
      * Request Podcast Transcription
-     * @description Request multiple episodes for a Podcast to be transcribed and optionally the future Podcast episodes to be transcribed automatically.
+     * @description Paid plans can request transcripts for multiple episodes and include future episodes automatically.
      */
     get: operations['requestPodcastTranscription'];
     put?: never;
@@ -1269,7 +1269,7 @@ export interface paths {
     put?: never;
     /**
      * Search Podcasts
-     * @description Search for podcasts by title, description, or RSS feed URL. One search returns up to 10,000 results across all its pages, unless your team has a custom limit. Page with `cursor`; when the limit is reached, `cursor` is null and `resultLimitReached` is true. A cursor past the limit, or one that isn't from this search, gets a 400 with `data.code` set to `search_depth_limit` or `invalid_cursor`.
+     * @description Search for podcasts by title, description, or RSS feed URL. Free returns up to 10 results across all pages. Paid plans default to 10,000. At the cap, `cursor` is null and `resultLimitReached` is true. A cursor past the cap or from another search returns 400 with `data.code` of `search_depth_limit` or `invalid_cursor`.
      */
     post: operations['searchPodcasts'];
     delete?: never;
@@ -1289,7 +1289,7 @@ export interface paths {
     put?: never;
     /**
      * Search Episodes
-     * @description Search for episodes by title, description, or transcript text, with optional filters on guest, host, and sponsor names. For matching transcript text, send includeMatchSnippet: true with a text search term targeting transcript, then read result.hits[].matchSnippet. It returns the best passage (about 400 characters), with matches marked by <em> tags. transcriptHighlights contains highlighted fragments; with includeMatchSnippet it contains the same single passage. The legacy includeTranscriptSnippet option returns transcriptTextSnippet from the start of the transcript, which may be an intro or advertisement, not the matching passage. matchSnippet is omitted for filter-only searches or when no transcript passage matches. Timestamps are not yet available. One search returns up to 10,000 results across all its pages, unless your team has a custom limit. Page with `cursor`; when the limit is reached, `cursor` is null and `resultLimitReached` is true. A cursor past the limit, or one that isn't from this search, gets a 400 with `data.code` set to `search_depth_limit` or `invalid_cursor`.
+     * @description Search titles, descriptions or transcripts. Filter by guest, host or sponsor. For transcript text matches, set includeMatchSnippet to true. Both result.hits[].matchSnippet and transcriptHighlights then show the best passage (about 400 characters) with <em> highlights and no timestamps. Filter-only searches and hits without a matching passage omit matchSnippet. By default transcriptHighlights lists fragments. The legacy includeTranscriptSnippet returns the opening text in transcriptTextSnippet. Free returns up to 10 results across all pages. Paid plans default to 10,000. At the cap, `cursor` is null and `resultLimitReached` is true. A cursor past the cap or from another search returns 400 with `data.code` of `search_depth_limit` or `invalid_cursor`.
      */
     post: operations['searchEpisodes'];
     delete?: never;
@@ -1511,9 +1511,9 @@ export interface operations {
           /** @description Optional search context to include when assessing podcast relevance. */
           searchOptions?:
             | {
-                /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+                /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
                 cursor?: string | null;
-                /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+                /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
                 pageSize?: number;
                 /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
                 project?: {
@@ -1541,7 +1541,7 @@ export interface operations {
                    * @enum {string}
                    */
                   searchType: 'text';
-                  /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                  /** @description A term can match any selected field. Adding fields widens the search. */
                   searchTargets: ('podcast-title' | 'podcast-description')[];
                   /**
                    * @description How this term is matched: whether it is required, treated as a phrase, or matched loosely.
@@ -1577,7 +1577,7 @@ export interface operations {
                      * @enum {string}
                      */
                     searchType: 'text';
-                    /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                    /** @description A term can match any selected field. Adding fields widens the search. */
                     searchTargets: ('podcast-title' | 'podcast-description')[];
                     /** @description How this term is matched: as a phrase, or loosely. There is no matchMode here, because the group makes one of its terms required. */
                     searchTermOptions?: {
@@ -1736,9 +1736,9 @@ export interface operations {
                 }[];
               }
             | {
-                /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+                /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
                 cursor?: string | null;
-                /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+                /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
                 pageSize?: number;
                 /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
                 project?: {
@@ -1766,7 +1766,7 @@ export interface operations {
                    * @enum {string}
                    */
                   searchType: 'text';
-                  /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                  /** @description A term can match any selected field. Adding fields widens the search. */
                   searchTargets: (
                     | 'podcast-title'
                     | 'podcast-description'
@@ -1808,7 +1808,7 @@ export interface operations {
                      * @enum {string}
                      */
                     searchType: 'text';
-                    /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                    /** @description A term can match any selected field. Adding fields widens the search. */
                     searchTargets: (
                       | 'podcast-title'
                       | 'podcast-description'
@@ -2063,7 +2063,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2077,7 +2077,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -2131,7 +2131,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2145,7 +2145,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -2344,7 +2344,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2358,7 +2358,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -2536,7 +2536,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2550,7 +2550,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -2709,7 +2709,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2723,7 +2723,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -2772,7 +2772,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2786,7 +2786,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3048,7 +3048,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3062,7 +3062,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3183,7 +3183,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3197,7 +3197,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3319,7 +3319,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3333,7 +3333,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3528,7 +3528,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3542,7 +3542,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3733,7 +3733,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3747,7 +3747,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -3826,7 +3826,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -3840,7 +3840,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4237,7 +4237,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4251,7 +4251,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4463,7 +4463,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4477,7 +4477,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4686,7 +4686,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4700,7 +4700,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4828,7 +4828,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4842,7 +4842,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4891,7 +4891,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4905,7 +4905,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -4954,7 +4954,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -4968,7 +4968,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5149,7 +5149,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5163,7 +5163,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5313,7 +5313,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5327,7 +5327,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5383,7 +5383,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5397,7 +5397,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5455,7 +5455,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5469,7 +5469,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5518,7 +5518,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5532,7 +5532,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5577,7 +5577,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5591,7 +5591,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5646,7 +5646,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5660,7 +5660,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5717,7 +5717,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5731,7 +5731,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5839,7 +5839,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5853,7 +5853,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -5957,7 +5957,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -5971,7 +5971,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6107,7 +6107,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6121,7 +6121,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6166,7 +6166,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6180,7 +6180,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6248,7 +6248,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6262,7 +6262,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6336,7 +6336,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6350,7 +6350,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6441,7 +6441,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6455,7 +6455,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6515,7 +6515,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6529,7 +6529,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6585,7 +6585,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6599,7 +6599,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6648,7 +6648,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6662,7 +6662,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -6734,7 +6734,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6748,7 +6748,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -7205,7 +7205,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -7219,7 +7219,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -7296,7 +7296,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -7310,7 +7310,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -8260,7 +8260,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -8274,7 +8274,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -8748,7 +8748,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -8762,7 +8762,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9236,7 +9236,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -9250,7 +9250,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9440,7 +9440,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -9454,7 +9454,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9553,7 +9553,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -9567,7 +9567,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9751,7 +9751,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -9765,7 +9765,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9889,7 +9889,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -9903,7 +9903,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -9994,7 +9994,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10008,7 +10008,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10095,7 +10095,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10109,7 +10109,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10237,7 +10237,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10251,7 +10251,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10368,7 +10368,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10382,7 +10382,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10532,7 +10532,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10546,7 +10546,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10776,7 +10776,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10790,7 +10790,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10930,7 +10930,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -10944,7 +10944,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -10998,7 +10998,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11012,7 +11012,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -11451,7 +11451,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11465,7 +11465,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -11629,7 +11629,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11643,7 +11643,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -11764,7 +11764,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11778,7 +11778,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -11898,7 +11898,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11912,7 +11912,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -11978,7 +11978,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -11992,7 +11992,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12117,7 +12117,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12131,7 +12131,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12242,7 +12242,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12256,7 +12256,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12309,7 +12309,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12323,7 +12323,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12446,7 +12446,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12460,7 +12460,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12483,9 +12483,9 @@ export interface operations {
         'application/json': {
           /** @description Original episode search options, including all positive and excluded terms. Episode pagination is ignored. */
           searchOptions: {
-            /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+            /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
             cursor?: string | null;
-            /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+            /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
             pageSize?: number;
             /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
             project?: {
@@ -12513,7 +12513,7 @@ export interface operations {
                * @enum {string}
                */
               searchType: 'text';
-              /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+              /** @description A term can match any selected field. Adding fields widens the search. */
               searchTargets: (
                 | 'podcast-title'
                 | 'podcast-description'
@@ -12555,7 +12555,7 @@ export interface operations {
                  * @enum {string}
                  */
                 searchType: 'text';
-                /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                /** @description A term can match any selected field. Adding fields widens the search. */
                 searchTargets: (
                   | 'podcast-title'
                   | 'podcast-description'
@@ -12841,7 +12841,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12855,7 +12855,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12930,7 +12930,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -12944,7 +12944,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -12963,9 +12963,9 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': {
-          /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+          /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
           cursor?: string | null;
-          /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+          /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
           pageSize?: number;
           /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
           project?: {
@@ -12993,7 +12993,7 @@ export interface operations {
              * @enum {string}
              */
             searchType: 'text';
-            /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+            /** @description A term can match any selected field. Adding fields widens the search. */
             searchTargets: ('podcast-title' | 'podcast-description')[];
             /**
              * @description How this term is matched: whether it is required, treated as a phrase, or matched loosely.
@@ -13029,7 +13029,7 @@ export interface operations {
                * @enum {string}
                */
               searchType: 'text';
-              /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+              /** @description A term can match any selected field. Adding fields widens the search. */
               searchTargets: ('podcast-title' | 'podcast-description')[];
               /** @description How this term is matched: as a phrase, or loosely. There is no matchMode here, because the group makes one of its terms required. */
               searchTermOptions?: {
@@ -13204,9 +13204,9 @@ export interface operations {
               searchMode: 'podcasts';
               searchId: string;
               searchOptions: {
-                /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+                /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
                 cursor?: string | null;
-                /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+                /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
                 pageSize?: number;
                 /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
                 project?: {
@@ -13234,7 +13234,7 @@ export interface operations {
                    * @enum {string}
                    */
                   searchType: 'text';
-                  /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                  /** @description A term can match any selected field. Adding fields widens the search. */
                   searchTargets: ('podcast-title' | 'podcast-description')[];
                   /**
                    * @description How this term is matched: whether it is required, treated as a phrase, or matched loosely.
@@ -13270,7 +13270,7 @@ export interface operations {
                      * @enum {string}
                      */
                     searchType: 'text';
-                    /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                    /** @description A term can match any selected field. Adding fields widens the search. */
                     searchTargets: ('podcast-title' | 'podcast-description')[];
                     /** @description How this term is matched: as a phrase, or loosely. There is no matchMode here, because the group makes one of its terms required. */
                     searchTermOptions?: {
@@ -13793,7 +13793,7 @@ export interface operations {
               };
               /** @description Send this as `cursor` to get the next page. Null when there are no more results to return. */
               cursor: string | null;
-              /** @description True when this search has returned as many results as one search can, across all its pages (10,000 unless your team has a custom limit). `cursor` is then null. To see more, add filters that narrow the search and search again. */
+              /** @description True at the result cap across all pages (10 on Free, 10,000 by default on paid plans). The cursor is null. Narrow your search to see other matches. */
               resultLimitReached: boolean;
             };
           };
@@ -13813,7 +13813,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -13827,7 +13827,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -13846,9 +13846,9 @@ export interface operations {
     requestBody: {
       content: {
         'application/json': {
-          /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+          /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
           cursor?: string | null;
-          /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+          /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
           pageSize?: number;
           /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
           project?: {
@@ -13876,7 +13876,7 @@ export interface operations {
              * @enum {string}
              */
             searchType: 'text';
-            /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+            /** @description A term can match any selected field. Adding fields widens the search. */
             searchTargets: (
               | 'podcast-title'
               | 'podcast-description'
@@ -13918,7 +13918,7 @@ export interface operations {
                * @enum {string}
                */
               searchType: 'text';
-              /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+              /** @description A term can match any selected field. Adding fields widens the search. */
               searchTargets: (
                 | 'podcast-title'
                 | 'podcast-description'
@@ -14148,9 +14148,9 @@ export interface operations {
               searchMode: 'episodes';
               searchId: string;
               searchOptions: {
-                /** @description The `cursor` from the previous page, to get the next page. Cursors don't expire. One search returns at most 10,000 results across all its pages, unless your team has a custom limit. After that, `cursor` is null and `resultLimitReached` is true; add filters that narrow the search to see more. A cursor only works for the team and search type that received it, and cursors from before December 2026 must be started again. Results can shift if data changes between pages, so you may see a result twice or miss one. */
+                /** @description Pass the previous page’s `cursor` with the same search and team. Cursors do not expire. Restart searches from before December 2026. Results can shift between pages. Free returns up to 10 results across all pages. Paid plans default to 10,000. */
                 cursor?: string | null;
-                /** @description Number of results to return per page (default 25). Your plan caps how many results one page can return: 10 on Free, 100 on Individual, 200 on Business and 250 on Agency, unless your team has a custom limit. A larger pageSize returns the capped number, and the cursor fetches the rest. Pages that include project relevancy scores return at most 100. Each page counts as one search for every 100 results it returns, rounded up: a page of 250 counts as 3 searches, and a page with no results counts as 1. When your team has fewer searches left than a page would use, the page is shortened to what you have left. */
+                /** @description Requested page size (default 25). Free returns up to 10 results in total. Paid page limits vary by plan. Project relevancy scores cap pages at 100. Each page costs one search per 100 results, rounded up, with a minimum of one. Your remaining allowance can shorten the page. */
                 pageSize?: number;
                 /** @description Details about any Project this search is associated with. If included will filter out podcasts related to the project. */
                 project?: {
@@ -14178,7 +14178,7 @@ export interface operations {
                    * @enum {string}
                    */
                   searchType: 'text';
-                  /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                  /** @description A term can match any selected field. Adding fields widens the search. */
                   searchTargets: (
                     | 'podcast-title'
                     | 'podcast-description'
@@ -14220,7 +14220,7 @@ export interface operations {
                      * @enum {string}
                      */
                     searchType: 'text';
-                    /** @description Which fields to match this term against. A result matches if the term hits any one of its targets, so listing several widens the search rather than narrowing it. */
+                    /** @description A term can match any selected field. Adding fields widens the search. */
                     searchTargets: (
                       | 'podcast-title'
                       | 'podcast-description'
@@ -14872,7 +14872,7 @@ export interface operations {
               };
               /** @description Send this as `cursor` to get the next page. Null when there are no more results to return. */
               cursor: string | null;
-              /** @description True when this search has returned as many results as one search can, across all its pages (10,000 unless your team has a custom limit). `cursor` is then null. To see more, add filters that narrow the search and search again. */
+              /** @description True at the result cap across all pages (10 on Free, 10,000 by default on paid plans). The cursor is null. Narrow your search to see other matches. */
               resultLimitReached: boolean;
             };
           };
@@ -14892,7 +14892,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -14906,7 +14906,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -14995,7 +14995,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15009,7 +15009,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15114,7 +15114,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15128,7 +15128,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15234,7 +15234,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15248,7 +15248,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15297,7 +15297,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15311,7 +15311,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15371,7 +15371,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15385,7 +15385,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15494,7 +15494,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15508,7 +15508,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15611,7 +15611,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15625,7 +15625,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15688,7 +15688,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15702,7 +15702,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15773,7 +15773,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15787,7 +15787,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -15850,7 +15850,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Forbidden — plan does not include this endpoint */
+      /** @description Paid features return data.message and data.upgradeUrl on Free. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -15864,7 +15864,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Rate limit exceeded */
+      /** @description For code usage_limit_reached, show data.message and data.upgradeUrl. Wait until data.resetTime or upgrade. Back off for temporary throttling. */
       429: {
         headers: {
           [name: string]: unknown;

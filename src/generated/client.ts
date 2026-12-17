@@ -1309,7 +1309,7 @@ class PodcastsResource {
 
   /**
    * Multiple Podcasts
-   * Get multiple podcasts by their IDs in a single request
+   * Get multiple podcasts by ID on a paid plan. On Free, look up one show at a time.
    */
   getMultiplePodcasts(
     params: GetMultiplePodcastsParams,
@@ -1369,7 +1369,7 @@ class PodcastsResource {
 
   /**
    * Podcast Contacts
-   * Get the contacts for a podcast
+   * Get podcast contacts. On Free, check contactsWithheld before treating missing details as unavailable.
    */
   getPodcastContacts(params: GetPodcastContactsParams, options?: RequestOptions): Promise<GetPodcastContactsResponse> {
     return this.core.request(descriptors.getPodcastContacts, params as Record<string, unknown>, options);
@@ -1568,7 +1568,7 @@ class SearchResource {
 
   /**
    * Search Episodes
-   * Search for episodes by title, description, or transcript text, with optional filters on guest, host, and sponsor names. For matching transcript text, send includeMatchSnippet: true with a text search term targeting transcript, then read result.hits[].matchSnippet. It returns the best passage (about 400 characters), with matches marked by <em> tags. transcriptHighlights contains highlighted fragments; with includeMatchSnippet it contains the same single passage. The legacy includeTranscriptSnippet option returns transcriptTextSnippet from the start of the transcript, which may be an intro or advertisement, not the matching passage. matchSnippet is omitted for filter-only searches or when no transcript passage matches. Timestamps are not yet available. One search returns up to 10,000 results across all its pages, unless your team has a custom limit. Page with `cursor`; when the limit is reached, `cursor` is null and `resultLimitReached` is true. A cursor past the limit, or one that isn't from this search, gets a 400 with `data.code` set to `search_depth_limit` or `invalid_cursor`.
+   * Search titles, descriptions or transcripts. Filter by guest, host or sponsor. For transcript text matches, set includeMatchSnippet to true. Both result.hits[].matchSnippet and transcriptHighlights then show the best passage (about 400 characters) with <em> highlights and no timestamps. Filter-only searches and hits without a matching passage omit matchSnippet. By default transcriptHighlights lists fragments. The legacy includeTranscriptSnippet returns the opening text in transcriptTextSnippet. Free returns up to 10 results across all pages. Paid plans default to 10,000. At the cap, `cursor` is null and `resultLimitReached` is true. A cursor past the cap or from another search returns 400 with `data.code` of `search_depth_limit` or `invalid_cursor`.
    */
   searchEpisodes(params?: SearchEpisodesParams, options?: RequestOptions): Promise<SearchEpisodesResponse> {
     return this.core.request(descriptors.searchEpisodes, params as Record<string, unknown>, options);
@@ -1576,7 +1576,7 @@ class SearchResource {
 
   /**
    * Search Podcasts
-   * Search for podcasts by title, description, or RSS feed URL. One search returns up to 10,000 results across all its pages, unless your team has a custom limit. Page with `cursor`; when the limit is reached, `cursor` is null and `resultLimitReached` is true. A cursor past the limit, or one that isn't from this search, gets a 400 with `data.code` set to `search_depth_limit` or `invalid_cursor`.
+   * Search for podcasts by title, description, or RSS feed URL. Free returns up to 10 results across all pages. Paid plans default to 10,000. At the cap, `cursor` is null and `resultLimitReached` is true. A cursor past the cap or from another search returns 400 with `data.code` of `search_depth_limit` or `invalid_cursor`.
    */
   searchPodcasts(params?: SearchPodcastsParams, options?: RequestOptions): Promise<SearchPodcastsResponse> {
     return this.core.request(descriptors.searchPodcasts, params as Record<string, unknown>, options);
@@ -1664,7 +1664,7 @@ class TranscriptionsResource {
 
   /**
    * Request Episode Transcription
-   * Request an episode to be transcribed. This typically takes 1-2 hours and you can check progress using the Requests History endpoint.
+   * Paid plans can request a new transcript. Check Requests History for progress, usually within 1–2 hours.
    */
   requestEpisodeTranscription(
     params: RequestEpisodeTranscriptionParams,
@@ -1675,7 +1675,7 @@ class TranscriptionsResource {
 
   /**
    * Request Podcast Transcription
-   * Request multiple episodes for a Podcast to be transcribed and optionally the future Podcast episodes to be transcribed automatically.
+   * Paid plans can request transcripts for multiple episodes and include future episodes automatically.
    */
   requestPodcastTranscription(
     params: RequestPodcastTranscriptionParams,
